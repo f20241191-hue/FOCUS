@@ -1,0 +1,22 @@
+﻿.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+*.log
+logs/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# FOCUS private credentials
+.focus_auth_secret
+*.secret
+secrets/
+*.pem
+*.key
