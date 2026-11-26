@@ -1,79 +1,93 @@
-# FOCUS — Phase 3: Windows Agent (monitoring only)
+@'
+# FOCUS — Productivity and Focus Management
 
-Phase 3 adds a local Windows agent that reports a minimal process inventory to the FOCUS API. It **does not** terminate, suspend, block, or modify applications. Actual app enforcement and website blocking are later phases.
+FOCUS is a productivity platform combining a web dashboard with a Windows desktop agent.
+
+## Current project status
+
+This repository contains a local development prototype. A public cloud deployment is not yet available.
+
+### Current components
+
+- Web dashboard with focus-session controls.
+- Account registration and login.
+- Community groups, invitations and leaderboards.
+- Local SQLite database for development.
+- Windows agent that communicates with the local backend.
+- Tested Notepad enforcement using a graceful close request.
+
+### Important limitations
+
+- The current database is local SQLite, not a shared cloud database.
+- Community accounts and leaderboards are not yet globally synchronized.
+- The Windows agent currently has Notepad as its tested enforcement target.
+- Website blocking and production-grade application enforcement are not yet available.
+- Do not expose the local backend directly to the public internet.
 
 ## Requirements
-- Windows 10/11
+
+- Windows 10 or Windows 11
 - Python 3.10+
-- Existing Phase 2 project folder and SQLite database
+- Git (optional)
 - VS Code (recommended)
 
-## Important: use your existing project folder
-Back up your current `focus.db` before replacing files. Extract/copy the Phase 3 files into the same `FOCUS` project folder, allowing `main.py` and `index.html` to be updated. Keep your existing `.venv` and `focus.db`.
+## Local installation
 
-## Install/update dependencies
-Open VS Code in the FOCUS project folder and run in Command Prompt terminal:
+Clone the repository:
 
-```cmd
-.venv\Scripts\activate.bat
-python -m pip install -r requirements.txt
-```
+    git clone https://github.com/f20241191-hue/FOCUS.git
+    cd FOCUS
 
-This adds `psutil` for reading process names. It does not require administrator privileges.
+Create a virtual environment:
 
-## Run manually first
-Terminal 1 — start the backend:
+    python -m venv .venv
 
-```cmd
-.venv\Scripts\python.exe main.py
-```
+Install dependencies:
 
-Terminal 2 — start the agent:
+    .venv\Scripts\python.exe -m pip install -r requirements.txt
 
-```cmd
-.venv\Scripts\python.exe agent.py
-```
+Start the backend:
 
-Open `http://127.0.0.1:8000`. The Windows Agent card should change to **Connected** within about 5–10 seconds. API status: `http://127.0.0.1:8000/api/agent/status`.
+    .venv\Scripts\python.exe main.py
 
-To stop the manually started agent, press `Ctrl+C` in its terminal. To stop the backend, press `Ctrl+C` in its terminal.
+Open:
 
-## Enable automatic startup
-After manual testing succeeds, run PowerShell in the project folder:
+    http://127.0.0.1:8000
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\install_startup.ps1
-```
+In another terminal, start the Windows agent:
 
-This creates two shortcuts in the current Windows user's Startup folder:
-- FOCUS Backend — starts the local API hidden at login.
-- FOCUS Windows Agent — starts the agent hidden at login.
+    .venv\Scripts\python.exe agent.py
 
-The agent retries if the API has not started yet. Automatic startup begins at the next Windows sign-in. You can test immediately by signing out and back in, or restarting Windows.
+API documentation:
 
-To remove automatic startup:
+    http://127.0.0.1:8000/docs
 
-```powershell
-.\uninstall_startup.ps1
-```
+## Project files
 
-## What the agent sends
-- Agent version and process ID
-- Count and names of running processes (up to 500 unique names)
-- Current FOCUS session status and enabled app-rule count
+| File | Purpose |
+|---|---|
+| main.py | FastAPI backend |
+| agent.py | Windows desktop agent |
+| index.html | Main dashboard |
+| community.html | Community interface |
+| requirements.txt | Python dependencies |
 
-It does **not** collect command-line arguments, window titles, keystrokes, screenshots, document contents, or browser history. Data is sent only to `127.0.0.1` on this computer. The backend itself binds to loopback only.
+## Data and security
 
-## Troubleshooting
-- **Agent not connected:** ensure the backend is running at `http://127.0.0.1:8000`, then run `python agent.py` and inspect `logs/agent.log`.
-- **psutil missing:** activate `.venv` and run `python -m pip install -r requirements.txt`.
-- **Port 8000 busy:** stop the other FOCUS backend instance before starting another.
-- **Agent starts but dashboard says disconnected:** wait 10 seconds and refresh. Heartbeats expire after 20 seconds.
-- **Startup shortcut does not launch:** confirm `.venv\Scripts\pythonw.exe` exists and re-run `install_startup.ps1` from the project folder.
+The local development database and authentication secret are stored on the user's machine and excluded from Git.
 
-## Security and limitations
-- This is a local single-user development build, not a public multi-user release.
-- Do not expose the API port to the internet or another network.
-- Phase 3 is process monitoring and local integration only. It does not enforce app blocking, website blocking, or strict mode.
-- The user can stop the agent or backend. Later enforcement work must add transparent controls, safe exclusions, and an emergency recovery route.
+Never commit private credentials, database files, access tokens, or environment secrets.
+
+## Planned development
+
+- Cloud-hosted backend
+- Shared PostgreSQL database
+- Public website deployment
+- Global accounts and leaderboards
+- Configurable Windows agent connection
+- Expanded and tested application enforcement
+
+## License
+
+No open-source license has been selected yet.
+'@ | Set-Content -Encoding UTF8 README.md
